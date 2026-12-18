@@ -1,0 +1,2 @@
+{ "appId": "com.store.cashcounter", "appName": "Cash Counter Report", "webDir": "www",
+  "plugins": { "CapacitorHttp": { "enabled": true } } }

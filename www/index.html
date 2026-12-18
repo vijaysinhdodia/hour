@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hourly Cash Counter Report</title>
+<meta name="claude:search" content="Hourly store cash counter report tool: enter hourly footfall, running bills total, open counters and bizzer bar, get hourly bills, sales per counter, totals and a WhatsApp-ready message.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--tx:#17202b;--mut:#6b7686;--bd:#e1e6ec;--in:#f6f8fa;--ac:#0c8a54;--ac2:#0a6f44;--acx:#fff;--warn:#d32f2f;--soft:#e6f5ee;--sh:0 1px 3px rgba(20,32,50,.08),0 4px 14px rgba(20,32,50,.05);box-sizing:border-box;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1217;--card:#161d25;--tx:#eaeef3;--mut:#93a0b0;--bd:#26313d;--in:#0f151b;--ac:#2fc77c;--ac2:#25a866;--acx:#04210f;--warn:#ff7b7b;--soft:#12291f;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1217;--card:#161d25;--tx:#eaeef3;--mut:#93a0b0;--bd:#26313d;--in:#0f151b;--ac:#2fc77c;--ac2:#25a866;--acx:#04210f;--warn:#ff7b7b;--soft:#12291f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:linear-gradient(135deg,#0a6f44,#0c8a54);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 54px}
+.top h1{font-size:18px;margin:0;font-weight:700}.top .sub{font-size:12px;opacity:.85;margin-top:2px}
+.stat{font-size:12px;margin-top:8px;opacity:.95;cursor:pointer}.stat.warn{color:#ffd0d0!important}
+main{max-width:640px;margin:-40px auto 0;padding:0 12px calc(24px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--sh);border:1px solid var(--bd)}
+.card h2{font-size:14px;margin:0 0 12px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:14px;padding:11px 10px;box-shadow:var(--sh);border:1px solid var(--bd);text-align:center}
+.tile b{display:block;font-size:22px;line-height:1.1}.tile span{font-size:11px;color:var(--mut)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.h{font-size:11px;color:var(--mut);margin-top:3px;font-weight:400}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--bd);border-radius:11px;background:var(--in);color:var(--tx);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
+.big{font-size:20px;font-weight:700;padding:13px 12px}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;resize:vertical}
+button,a.btn{display:block;text-align:center;text-decoration:none;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);padding:13px 14px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;width:100%}
+button.p,a.btn.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+a.btn.wa{background:#25d366;border-color:#25d366;color:#04210f}
+button:disabled{opacity:.6}.row{display:flex;gap:8px;margin-top:12px}.row>*{flex:1}
+.prev{margin-top:12px;padding:10px 12px;border-radius:11px;background:var(--soft);font-size:13px;color:var(--mut);min-height:42px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.prev.warn{background:rgba(211,47,47,.1);color:var(--warn)}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:3px 11px;color:var(--mut)}.chip b{color:var(--tx);font-size:15px}
+details summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none}details summary::after{content:"▾";float:right;color:var(--mut)}
+details[open] summary{margin-bottom:12px}
+.sc{overflow-x:auto;margin:0 -4px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th{font-size:11px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--bd)}th:first-child,td:first-child,th.l,td.l{text-align:left}
+td:first-child{font-weight:700}tr.r{cursor:pointer}tr.r:active{background:var(--soft)}.x{color:var(--warn);cursor:pointer;font-weight:700;padding:4px 8px}
+.warn{color:var(--warn)}.hint{font-size:12px;color:var(--mut);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#17202b;color:#fff;padding:11px 18px;border-radius:24px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+</style>
+<meta name="theme-color" content="#0a6f44">
+</head>
+<body>
+<div class="top">
+  <h1>📊 Hourly Cash Counter Report</h1>
+  <div class="sub" id="subt"></div>
+  <div class="stat" id="stat"></div>
+</div>
+<main>
+  <div class="card">
+    <details open>
+      <summary>Day details</summary>
+      <div class="g">
+        <div><label>Your name</label><input id="who" placeholder="e.g. Rahul"></div>
+        <div><label>CC With Packer</label><input id="packer" inputmode="numeric" placeholder="03"></div>
+        <div class="full"><label>Duty Manager(s)</label><input id="dm" placeholder="Aditya sir / Gaurav sir"></div>
+        <div><label>Store</label><input id="store" placeholder="Kuvadava_3604"></div>
+        <div><label>Entry start time</label><input id="start" placeholder="08:00 am"></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><b id="tE">0</b><span>Total Entry</span></div>
+    <div class="tile"><b id="tB">0</b><span>Total Bills</span></div>
+    <div class="tile"><b id="tC">0</b><span>Open CC (last)</span></div>
+  </div>
+
+  <div class="card">
+    <h2>➕ Add hour data</h2>
+    <div class="g">
+      <div><label>Date</label><input type="date" id="date"></div>
+      <div><label>Time</label><select id="time" class="big"></select></div>
+      <div><label>Entry</label><input id="e" class="big" inputmode="numeric" placeholder="0"><div class="h">This hour only</div></div>
+      <div><label>Bills</label><input id="b" class="big" inputmode="numeric" placeholder="0"><div class="h">Total till now</div></div>
+      <div><label>CC</label><input id="cc" class="big" inputmode="numeric" placeholder="0"><div class="h">Open counters</div></div>
+      <div><label>Biz</label><input id="biz" class="big" inputmode="numeric" placeholder="0"><div class="h">Bizzer bar</div></div>
+    </div>
+    <div class="prev" id="prev"></div>
+    <div class="row"><button class="p" id="save">Save hour</button></div>
+    <div class="hint">An hour already entered by someone is never replaced. It opens here for you to edit and Update.</div>
+  </div>
+
+  <div class="card">
+    <h2>💬 WhatsApp message</h2>
+    <textarea id="msg" rows="21" readonly></textarea>
+    <div class="row">
+      <button class="p" id="copy">Copy</button>
+      <a class="btn wa" id="wa" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🕘 Hours entered</h2>
+    <div class="sc"><table id="tbl"></table></div>
+    <div class="hint">Tap a row to edit. Tap ✕ twice to delete.</div>
+  </div>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+var SHEET="__SHEET_URL__";if(SHEET.indexOf("__")===0)SHEET="";
+var KEY="ccreport_v2",HOURS=[],$=function(i){return document.getElementById(i)};
+for(var h=8;h<24;h++)HOURS.push(p2(h)+":00");HOURS.push("00:00","01:00","02:00");
+function p2(n){return String(n).padStart(2,"0")}
+function p4(n){return String(n).padStart(4,"0")}
+function p3(n){return n<0?"-"+String(-n).padStart(2,"0"):String(n).padStart(3,"0")}
+var S={store:"Kuvadava_3604",start:"08:00 am",who:"",days:{}},cur="",editing=null,busy=false,pd="";
+try{var raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(t){var x=$("toast");x.textContent=t;x.classList.add("on");setTimeout(function(){x.classList.remove("on")},2600)}
+function stat(t,bad){$("stat").textContent=t;$("stat").className="stat"+(bad?" warn":"")}
+function hm(){var d=new Date();return p2(d.getHours())+":"+p2(d.getMinutes())}
+function today(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
+function fmt(k){var a=k.split("-");return a[2]+"/"+a[1]+"/"+a[0]}
+function day(k){if(!S.days[k])S.days[k]={dm:"",packer:"",rows:[]};return S.days[k]}
+function num(v){var n=parseInt(v,10);return isNaN(n)?0:n}
+function calc(d){d.rows.sort(function(a,b){return HOURS.indexOf(a.t)-HOURS.indexOf(b.t)});var done=0;return d.rows.map(function(r){
+  var hb=Math.max(0,r.b-done);done+=hb;
+  return {t:r.t,e:r.e,b:r.b,cc:r.cc,biz:r.biz,by:r.by||"",he:r.e,hb:hb,sp:r.cc>0?Math.floor(hb*10/r.cc):0}})}
+function build(k){
+  var d=S.days[k]||{dm:"",packer:"",rows:[]},c=calc(d),L=[],by={};
+  c.forEach(function(r){by[r.t]=r});
+  L.push(fmt(k));L.push("*Store : "+(S.store||"")+"*");L.push("*Customer Entry start at "+(S.start||"")+"*");
+  L.push("*Time   Entry  Bills   CC   S/P   Biz*");
+  HOURS.forEach(function(t,i){if(!by[t]&&!(i>=1&&i<=15))return;var r=by[t];
+    L.push(r?t+"   "+p4(r.he)+"   "+p3(r.hb)+"   "+p2(r.cc)+"   "+p3(r.sp)+"   "+p2(r.biz):t)});
+  var te=c.reduce(function(a,r){return a+r.he},0),tb=c.length?c[c.length-1].b:0;
+  L.push("=======================");L.push("Total- "+te+" - "+tb);
+  L.push("CC With Packer = "+(d.packer===""?"00":p2(d.packer)));L.push("DM:- "+(d.dm||""));
+  return L.join("\n")}
+function render(){
+  var d=day(cur),c=calc(d);
+  $("msg").value=build(cur);
+  $("tE").textContent=c.reduce(function(a,r){return a+r.he},0);$("tB").textContent=c.length?c[c.length-1].b:0;$("tC").textContent=c.length?c[c.length-1].cc:0;
+  $("subt").textContent=(S.store||"")+" · "+fmt(cur);$("wa").href="https://wa.me/?text="+encodeURIComponent($("msg").value);
+  if(document.activeElement!==$("dm"))$("dm").value=d.dm;
+  if(document.activeElement!==$("packer"))$("packer").value=d.packer;
+  var h="<tr><th>Time</th><th>Entry</th><th>Bills</th><th>CC</th><th>S/P</th><th>Biz</th><th>Till Bills</th><th class=\"l\">By</th><th></th></tr>";
+  c.forEach(function(r){h+="<tr class=\"r\" data-t=\""+r.t+"\"><td>"+r.t+"</td><td>"+r.he+"</td><td>"+r.hb+"</td><td>"+r.cc+"</td><td>"+r.sp+"</td><td>"+r.biz+"</td><td>"+r.b+"</td><td class=\"l\"></td><td><span class=\"x\" data-d=\""+r.t+"\">✕</span></td></tr>"});
+  $("tbl").innerHTML=h;
+  var trs=$("tbl").querySelectorAll("tr.r");c.forEach(function(r,i){trs[i].children[7].textContent=r.by});
+  prevCalc()}
+function prevCalc(){
+  var t=$("time").value,e=num($("e").value),b=num($("b").value),cc=num($("cc").value);
+  var c=calc(day(cur)).filter(function(r){return r.t!==t&&HOURS.indexOf(r.t)<HOURS.indexOf(t)}),done=c.reduce(function(a,r){return a+r.hb},0);
+  var hb=Math.max(0,b-done),sp=cc>0?Math.floor(hb*10/cc):0;
+  $("prev").className="prev";
+  $("prev").innerHTML=$("b").value===""?"Fill Entry and Bills to preview this hour.":("<span class=\"chip\">Entry <b>"+e+"</b></span><span class=\"chip\">Bills <b>"+hb+"</b></span><span class=\"chip\">S/P <b>"+sp+"</b></span>")}
+function setBtn(){$("save").textContent=editing?"Update "+editing:"Save hour"}
+function nextTime(){var c=calc(day(cur)),i=c.length?HOURS.indexOf(c[c.length-1].t)+1:1;$("time").value=HOURS[Math.min(i,HOURS.length-1)]}
+function clearForm(){["e","b","cc","biz"].forEach(function(x){$(x).value=""});editing=null;setBtn()}
+function loadRow(r){$("time").value=r.t;$("e").value=r.e;$("b").value=r.b;$("cc").value=r.cc;$("biz").value=r.biz;editing=r.t;setBtn();prevCalc()}
+function fill(){$("store").value=S.store;$("start").value=S.start;$("who").value=S.who;clearForm();nextTime()}
+function load(k){cur=k;fill();render();pull()}
+
+/* Google Sheet link (set at build time, not shown in the app) */
+async function api(body){var r=await fetch(SHEET,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});return await r.json()}
+function apply(j){var d=day(cur);
+  if(j.rows)d.rows=j.rows.map(function(x){return {t:x.t,e:x.e,b:x.b,cc:x.cc,biz:x.biz,by:x.by}});
+  if(j.dm!==undefined)d.dm=j.dm||"";if(j.packer!==undefined)d.packer=j.packer===""?"":String(j.packer);
+  persist()}
+async function pull(){
+  if(!SHEET){stat("Local mode (no Google Sheet linked)");return}
+  var k=cur;
+  try{var r=await fetch(SHEET+"?key="+k),j=await r.json();if(!j.ok)throw new Error(j.error||"bad reply");
+    if(k!==cur)return;apply(j);render();
+    if(!editing&&!$("e").value&&!$("b").value&&!$("cc").value)nextTime();
+    stat("● Synced "+hm())}catch(e){stat("● Not connected: "+(e.message||e),1)}}
+var mt;function meta(){if(!SHEET)return;clearTimeout(mt);mt=setTimeout(function(){var d=day(cur);
+  api({action:"meta",key:cur,date:fmt(cur),store:S.store,start:S.start,dm:d.dm,packer:d.packer})
+  .then(function(){stat("● Synced "+hm())}).catch(function(e){stat("● Not connected: "+(e.message||e),1)})},900)}
+
+$("date").onchange=function(){if($("date").value)load($("date").value)};
+$("store").oninput=function(){S.store=$("store").value;persist();render();meta()};
+$("start").oninput=function(){S.start=$("start").value;persist();render();meta()};
+$("who").oninput=function(){S.who=$("who").value;persist()};
+$("dm").oninput=function(){day(cur).dm=$("dm").value;persist();render();meta()};
+$("packer").oninput=function(){day(cur).packer=$("packer").value;persist();render();meta()};
+["e","b","cc"].forEach(function(x){$(x).oninput=prevCalc});
+$("time").onchange=function(){if(editing&&editing!==$("time").value){clearForm()}prevCalc()};
+$("save").onclick=async function(){
+  if($("e").value===""||$("b").value===""||$("cc").value===""){toast("Enter Entry, Bills and CC");return}
+  var t=$("time").value,row={t:t,e:num($("e").value),b:num($("b").value),cc:num($("cc").value),biz:num($("biz").value),by:S.who};
+  if(!SHEET){var d=day(cur);d.rows=d.rows.filter(function(r){return r.t!==t});d.rows.push(row);persist();clearForm();nextTime();render();toast("Saved "+t);return}
+  if(busy)return;busy=true;$("save").disabled=true;
+  try{
+    var j=await api({action:"save",mode:editing===t?"edit":"new",key:cur,date:fmt(cur),store:S.store,start:S.start,by:S.who,row:[t,row.e,row.b,row.cc,row.biz]});
+    if(j.exists){apply(j);render();var x=day(cur).rows.filter(function(r){return r.t===t})[0];
+      if(x){loadRow(x);toast(t+" is already entered"+(x.by?" by "+x.by:"")+". Edit the values and tap Update.")}}
+    else if(j.ok){apply(j);clearForm();nextTime();render();stat("● Synced "+hm());toast("Saved "+t)}
+    else throw new Error(j.error||"bad reply")
+  }catch(e){toast("Not saved: "+(e.message||e)+". Check internet and try again.");stat("● Not connected",1)}
+  busy=false;$("save").disabled=false};
+$("tbl").onclick=async function(ev){
+  var x=ev.target.getAttribute("data-d");
+  if(x){
+    if(pd!==x){pd=x;toast("Tap ✕ again to delete "+x);setTimeout(function(){pd=""},3000);return}
+    pd="";
+    if(!SHEET){var d=day(cur);d.rows=d.rows.filter(function(r){return r.t!==x});persist();render();return}
+    try{var j=await api({action:"delete",key:cur,time:x});if(!j.ok)throw new Error(j.error||"bad reply");apply(j);render();toast("Deleted "+x)}
+    catch(e){toast("Not deleted: "+(e.message||e))}
+    return}
+  var tr=ev.target.closest("tr.r");if(!tr)return;
+  var r=day(cur).rows.filter(function(q){return q.t===tr.getAttribute("data-t")})[0];if(!r)return;
+  loadRow(r);$("e").scrollIntoView({block:"center"});toast("Editing "+r.t)};
+$("copy").onclick=function(){
+  var t=$("msg").value;
+  function fb(){$("msg").select();try{document.execCommand("copy");toast("Copied")}catch(e){toast("Long-press the text to copy")}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Copied")},fb)}else fb()};
+$("time").innerHTML=HOURS.map(function(h){return "<option>"+h+"</option>"}).join("");
+$("stat").onclick=function(){stat("Checking...");pull()};
+$("date").value=today();load(today());
+setInterval(function(){if(!document.hidden&&!editing&&!busy&&!$("e").value&&!$("b").value&&!$("cc").value)pull()},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!busy)pull()});
+</script>
+</body>
+</html>
